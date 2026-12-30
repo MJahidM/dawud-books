@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Books</title>
+<style>html,body{margin:0;height:100%;background:#0f1a2e}#gate{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;font-family:-apple-system,Helvetica,Arial,sans-serif}#gate form{background:#fff;padding:28px 24px;border-radius:12px;width:min(90vw,340px);box-sizing:border-box;box-shadow:0 10px 40px rgba(0,0,0,.4)}#gate h1{font-size:18px;margin:0 0 6px;color:#1f2a44}#gate p{margin:0 0 14px;color:#555;font-size:14px}#gate input{width:100%;box-sizing:border-box;font-size:22px;padding:10px 12px;border:2px solid #c9d2e0;border-radius:8px;letter-spacing:4px;text-align:center}#gate button{margin-top:12px;width:100%;font-size:16px;padding:11px;border:0;border-radius:8px;background:#1f3864;color:#fff}#gate button:disabled{opacity:.6}#gate .err{color:#b3261e;font-size:14px;margin-top:10px;min-height:18px}#gate .msg{color:#1f3864;font-size:14px;min-height:18px}</style>
+</head><body>
+<div id="gate"><form id="gate-form" autocomplete="off"><h1>Books</h1><p>Enter the password to open.</p><input id="gate-pw" type="password" inputmode="numeric" autofocus aria-label="Password"><button type="submit">Open</button><div class="err" id="gate-err" role="alert"></div><div class="msg" id="gate-msg" role="status"></div></form></div>
+<script>(function(){var D={"salt": "pj93G0qZesyZiMmNubN+Tw==", "iv": "eHEDq8suomy0fxkw", "iv2": "Bj5ruyBm4BACXbi/", "ct": "dhqqpXji37SKIivsdwDpbk8c", "n": 18667051, "f": "b3.bin"},K='dawud-books-gate-pw',$=function(i){return document.getElementById(i)},f=$('gate-form'),inp=$('gate-pw'),err=$('gate-err'),msg=$('gate-msg'),btn=f.querySelector('button'),show=false,pct=0,file=null,busy=false;
+function u8(s){return Uint8Array.from(atob(s),function(c){return c.charCodeAt(0)})}
+function say(){if(show)msg.textContent=pct<100?'Loading the books\u2026 '+pct+'%':'Opening\u2026'}
+async function get(){var r=await fetch(D.f);if(!r.ok)throw 0;var b=new Uint8Array(D.n),p=0,rd=r.body.getReader();for(;;){var x=await rd.read();if(x.done)break;b.set(x.value,p);p+=x.value.length;pct=Math.floor(100*p/D.n);say()}if(p!==D.n)throw 0;return b}
+function start(){if(!file){pct=0;file=get();file.catch(function(){file=null})}return file}
+function url(b,t){return new Promise(function(ok,no){var r=new FileReader();r.onload=function(){ok(r.result)};r.onerror=no;r.readAsDataURL(new Blob([b],{type:t}))})}
+async function unlock(pw){var km=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveKey']);var k=await crypto.subtle.deriveKey({name:'PBKDF2',salt:u8(D.salt),iterations:200000,hash:'SHA-256'},km,{name:'AES-GCM',length:256},false,['decrypt']);await crypto.subtle.decrypt({name:'AES-GCM',iv:u8(D.iv2)},k,u8(D.ct));return k}
+async function open_(pw,quiet){if(busy)return;busy=true;btn.disabled=true;err.textContent='';var k;
+try{k=await unlock(pw)}catch(e){busy=false;btn.disabled=false;if(quiet){try{localStorage.removeItem(K)}catch(x){}}else{err.textContent='Wrong password.';inp.value='';inp.focus()}return}
+try{localStorage.setItem(K,pw)}catch(e){}
+try{show=true;say();var buf=await start();var d=await crypto.subtle.decrypt({name:'AES-GCM',iv:u8(D.iv)},k,buf);var n=new DataView(d).getUint32(0,true),h=JSON.parse(new TextDecoder().decode(new Uint8Array(d,4,n))),p=4+n,o=[h.t[0]];
+for(var i=0;i<h.m.length;i++){o.push(await url(new Uint8Array(d,p,h.m[i][1]),h.m[i][0]),h.t[i+1]);p+=h.m[i][1]}
+document.open();document.write(o.join(''));document.close()}catch(e){busy=false;btn.disabled=false;show=false;msg.textContent='';file=null;err.textContent='The books did not load. Press Open to try again.';inp.value=pw}}
+f.addEventListener('submit',function(e){e.preventDefault();open_(inp.value,false)});
+start();var s=null;try{s=localStorage.getItem(K)}catch(e){}if(s)open_(s,true)})();</script>
+</body></html>
